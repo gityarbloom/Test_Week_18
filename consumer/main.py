@@ -8,17 +8,17 @@ import json
 r = redis.Redis("localhost", 6379)
 
 
-counter = 1000
 
 while True:
-    notification = r.rpop("queue_urgent")
+
+    notification = r.brpop("queue_urgent", 60)
     border_data = json.loads(notification[1].decode('utf-8'))
     border_data["time_insertion"] = str(datetime.now().isoformat())
+
     insert_to_mongo(border_data)
-    counter -= 1
-    for i in range(500)       
-        notification = r.rpop("queue_normal")
-        border_data = json.loads(notification[1].decode('utf-8'))
-        border_data["time_insertion"] = str(datetime.now().isoformat())
-        insert_to_mongo(border_data)
-    counter = 1000
+
+    notification = r.brpop("queue_normal", 60)
+    border_data = json.loads(notification[1].decode('utf-8'))
+    border_data["time_insertion"] = str(datetime.now().isoformat())
+
+    insert_to_mongo(border_data)
