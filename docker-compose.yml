@@ -67,6 +67,20 @@ services:
     depends_on:
       - redis
 
+  api:
+    build: ./app
+    container_name: analysis_borders_api
+    ports:
+      - "8000:8000"
+    environment:
+      MONGO_DATABASE_NAME: border_db
+      MONGO_COLLECTION_NAME: border_data_coll
+      MONGO_URI: mongodb://idf_8200:zahal@mongodb:27017
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - redis
+      - mongodb
 
 volumes:
   redis_data:
