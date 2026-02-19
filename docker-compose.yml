@@ -1,0 +1,73 @@
+services:
+
+
+  redis:
+    image: redis:latest
+    container_name: redis_priority
+    ports:
+      - "6379:6379"
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+
+  producer:
+    build: producer
+    container_name: redis_producer
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - redis
+
+
+  consumer:
+    build: consumer
+    container_name: redis_consumer
+    environment:
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      MONGO_URI: mongodb://idf_8200:zahal@mongodb:27017
+      MONGO_DATABASE_NAME: border_db
+      MONGO_COLLECTION_NAME: border_data_coll
+    depends_on:
+      - redis
+      - mongodb
+
+
+  mongodb:
+    image: mongo:latest
+    container_name: mongo_border_db
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: idf_8200
+      MONGO_INITDB_ROOT_PASSWORD: zahal
+      MONGO_DATABASE_NAME: border_db
+      MONGO_COLLECTION_NAME: border_data_coll
+      MONGO_URI: mongodb://idf_8200:zahal@mongodb:27017
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--username", "idf_8200", "--password", "zahal", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    depends_on:
+      - redis
+
+
+volumes:
+  redis_data:
+  mongodb_data:
